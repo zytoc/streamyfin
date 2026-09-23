@@ -4,7 +4,7 @@ import { Image } from "expo-image";
 import { useLocalSearchParams, useNavigation } from "expo-router";
 import { t } from "i18next";
 import { useAtomValue, useSetAtom } from "jotai";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
   Keyboard,
@@ -29,6 +29,8 @@ import {
   useJellyfin,
   userAtom,
 } from "@/providers/JellyfinProvider";
+import { detectChallengeForHost } from "@/utils/pangolin";
+import { pangolinChallengeAtom } from "@/utils/pangolin/atoms";
 import type { SavedServer } from "@/utils/secureCredentials";
 
 const CredentialsSchema = z.object({
@@ -261,11 +263,22 @@ export const Login: React.FC = () => {
     return undefined;
   }
 
+  const setPangolinChallenge = useSetAtom(pangolinChallengeAtom);
+  const pangolinChallenge = useAtomValue(pangolinChallengeAtom);
+  const pendingPangolinUrlRef = useRef<string | null>(null);
+
   const handleConnect = useCallback(async (url: string) => {
     url = url.trim().replace(/\/$/, "");
     try {
       const result = await checkUrl(url);
       if (result === undefined) {
+        // Unreachable as Jellyfin — may be a Pangolin portal
+        const challenge = await detectChallengeForHost(url);
+        if (challenge) {
+          pendingPangolinUrlRef.current = url;
+          setPangolinChallenge(challenge);
+          return;
+        }
         Alert.alert(
           t("login.connection_failed"),
           t("login.could_not_connect_to_server"),
@@ -275,6 +288,15 @@ export const Login: React.FC = () => {
       await setServer({ address: result });
     } catch {}
   }, []);
+
+  // Retry the connect once pairing completes and the challenge clears
+  useEffect(() => {
+    if (!pangolinChallenge && pendingPangolinUrlRef.current) {
+      const url = pendingPangolinUrlRef.current;
+      pendingPangolinUrlRef.current = null;
+      handleConnect(url);
+    }
+  }, [pangolinChallenge, handleConnect]);
 
   const handleQuickConnect = async () => {
     try {

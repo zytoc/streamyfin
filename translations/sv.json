@@ -957,5 +957,23 @@
     "scan_with_phone": "Scan with the Streamyfin app on your phone",
     "logging_in": "Logging in...",
     "logging_in_description": "Connecting to your server"
+  },
+  "pangolin": {
+    "title": "Säker tunnelinloggning",
+    "description": "Den här servern skyddas av en Pangolin-tunnel. Godkänn den här enheten för att fortsätta.",
+    "tv_instructions": "Skanna QR-koden med din telefon, eller öppna adressen nedan och ange koden.",
+    "open_approval_page": "Öppna godkännandesidan",
+    "waiting_for_approval": "Väntar på godkännande...",
+    "establishing": "Ansluter till servern...",
+    "code_expired": "Koden har gått ut.",
+    "get_new_code": "Hämta en ny kod",
+    "error": "Något gick fel.",
+    "try_again": "Försök igen",
+    "approve_device": "Godkänn en enhet",
+    "approve_device_hint": "Ange koden som visas på den andra enheten för att ge den åtkomst genom tunneln.",
+    "approve": "Godkänn",
+    "no_session": "Ingen tunnelsession på den här enheten.",
+    "device_approved": "Enheten godkändes",
+    "approval_failed": "Godkännandet misslyckades. Kontrollera koden och försök igen."
   }
 }

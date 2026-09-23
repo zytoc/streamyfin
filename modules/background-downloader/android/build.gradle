@@ -16,5 +16,8 @@ android {
 }
 
 dependencies {
-  implementation "com.squareup.okhttp3:okhttp:5.4.0"
+  // Keep aligned with react-native's okhttp 4.x: a 5.x resolution upgrades the
+  // whole app while RN's okhttp-urlconnection stays 4.x, crashing JavaNetCookieJar
+  // on the first Set-Cookie (e.g. servers behind Cloudflare/Pangolin)
+  implementation "com.squareup.okhttp3:okhttp:4.12.0"
 }

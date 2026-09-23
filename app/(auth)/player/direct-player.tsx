@@ -67,6 +67,7 @@ import {
   isImageBasedSubtitle,
 } from "@/utils/jellyfin/subtitleUtils";
 import { writeToLog } from "@/utils/log";
+import { getCachedResourceCookie } from "@/utils/pangolin";
 import { msToTicks, ticksToSeconds } from "@/utils/time";
 import { generateDeviceProfile } from "../../../utils/profiles/native";
 
@@ -936,6 +937,12 @@ export default function DirectPlayerPage() {
       // Add any required headers from the media source (e.g., for external/remote streams)
       if (stream?.requiredHttpHeaders) {
         Object.assign(headers, stream.requiredHttpHeaders);
+      }
+
+      // Players bypass the XHR cookie jar, so pass the tunnel cookie directly
+      const pangolinCookie = getCachedResourceCookie();
+      if (pangolinCookie && !isRemoteStream && !headers.Cookie) {
+        headers.Cookie = `${pangolinCookie.name}=${pangolinCookie.value}`;
       }
 
       if (Object.keys(headers).length > 0) {

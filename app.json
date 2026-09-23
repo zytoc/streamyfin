@@ -139,6 +139,7 @@
       ["./plugins/withAndroidAlertColors.ts"],
       ["./plugins/withAndroidManifest.ts"],
       ["./plugins/withTrustLocalCerts.ts"],
+      ["./plugins/withSharedCookieJar.ts"],
       ["./plugins/withGradleProperties.ts"],
       ["./plugins/withTVOSAppIcon.ts"],
       ["./plugins/withTVOSTopShelf.ts"],
