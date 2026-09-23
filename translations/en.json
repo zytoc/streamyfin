@@ -1178,5 +1178,23 @@
     "header_count_one": "{{count}} header",
     "header_count_other": "{{count}} headers",
     "header_count": "{{count}} headers"
+  },
+  "pangolin": {
+    "title": "Secure tunnel login",
+    "description": "This server is protected by a Pangolin tunnel. Approve this device to continue.",
+    "tv_instructions": "Scan the QR code with your phone, or open the address below and enter the code.",
+    "open_approval_page": "Open approval page",
+    "waiting_for_approval": "Waiting for approval...",
+    "establishing": "Connecting to server...",
+    "code_expired": "The code expired.",
+    "get_new_code": "Get a new code",
+    "error": "Something went wrong.",
+    "try_again": "Try again",
+    "approve_device": "Approve a device",
+    "approve_device_hint": "Enter the code shown on the other device to grant it access through the tunnel.",
+    "approve": "Approve",
+    "no_session": "No tunnel session on this device.",
+    "device_approved": "Device approved",
+    "approval_failed": "Approval failed. Check the code and try again."
   }
 }

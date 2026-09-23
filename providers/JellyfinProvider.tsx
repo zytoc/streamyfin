@@ -4,9 +4,9 @@ import type { UserDto } from "@jellyfin/sdk/lib/generated-client/models";
 import { getUserApi } from "@jellyfin/sdk/lib/utils/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios, { AxiosError } from "axios";
-import { useSegments } from "expo-router";
+import { router as staticRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { atom, useAtom } from "jotai";
+import { atom, useAtom, useAtomValue, useSetAtom } from "jotai";
 import type React from "react";
 import {
   createContext,
@@ -42,6 +42,9 @@ import {
 } from "@/utils/log";
 import { storage } from "@/utils/mmkv";
 import { onAppForeground } from "@/utils/onAppForeground";
+import { pangolinChallengeAtom } from "@/utils/pangolin/atoms";
+import { attachPangolinInterceptor } from "@/utils/pangolin/interceptor";
+import { restoreResourceSession } from "@/utils/pangolin/session";
 import {
   type AccountSecurityType,
   addAccountToServer,
@@ -363,6 +366,31 @@ export const JellyfinProvider: React.FC<{ children: ReactNode }> = ({
       api.axiosInstance.interceptors.response.eject(interceptorId);
     };
   }, [api, handleSessionExpired]);
+
+  const setPangolinChallenge = useSetAtom(pangolinChallengeAtom);
+  const pangolinChallenge = useAtomValue(pangolinChallengeAtom);
+  const segments = useSegments();
+  const onPairingScreen = segments[0] === "pangolin-pairing";
+
+  // Go to pairing whenever the tunnel challenges, wherever we are. The
+  // static router is used on purpose: useRouter() at provider level makes
+  // tabs re-render on every navigation.
+  useEffect(() => {
+    if (pangolinChallenge && !onPairingScreen) {
+      staticRouter.push("/pangolin-pairing");
+    }
+  }, [pangolinChallenge, onPairingScreen]);
+
+  // Pangolin tunnel: restore the resource session, then watch for drop-outs.
+  useEffect(() => {
+    if (!api?.basePath) return;
+    restoreResourceSession(api.basePath).catch(() => {});
+    // Keep the first challenge; per-request duplicates would re-trigger
+    // navigation.
+    return attachPangolinInterceptor(api.axiosInstance, api.basePath, (c) =>
+      setPangolinChallenge((prev) => prev ?? c),
+    );
+  }, [api, setPangolinChallenge]);
 
   const headers = useMemo(() => {
     if (!deviceId) return {};
@@ -1107,10 +1135,16 @@ function useProtectedRoute(user: UserDto | null, loaded = false) {
 
     const inAuthGroup = segments.length > 1 && segments[0] === "(auth)";
     const isTopShelfLaunchRoute = segments[0] === "topshelf";
+    const isPangolinPairingRoute = segments[0] === "pangolin-pairing";
 
     if (!user?.Id && inAuthGroup) {
       router.replace("/login");
-    } else if (user?.Id && !inAuthGroup && !isTopShelfLaunchRoute) {
+    } else if (
+      user?.Id &&
+      !inAuthGroup &&
+      !isTopShelfLaunchRoute &&
+      !isPangolinPairingRoute
+    ) {
       router.replace("/(auth)/(tabs)/(home)/");
     }
   }, [user, segments, loaded]);

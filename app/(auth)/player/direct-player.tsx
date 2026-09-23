@@ -82,6 +82,7 @@ import {
   isImageBasedSubtitle,
 } from "@/utils/jellyfin/subtitleUtils";
 import { logAndCaptureError, writeToLog } from "@/utils/log";
+import { getCachedResourceCookie } from "@/utils/pangolin";
 import {
   getEffectiveSubtitleMarginY,
   getEffectiveSubtitleScale,
@@ -1005,6 +1006,13 @@ export default function DirectPlayerPage() {
       // Add any required headers from the media source (e.g., for external/remote streams)
       if (stream?.requiredHttpHeaders) {
         Object.assign(headers, stream.requiredHttpHeaders);
+      }
+
+      // Native players bypass the XHR cookie jar, so the tunnel cookie is
+      // passed by hand. Remote streams are not behind our tunnel.
+      const pangolinCookie = getCachedResourceCookie();
+      if (pangolinCookie && !isRemoteStream && !headers.Cookie) {
+        headers.Cookie = `${pangolinCookie.name}=${pangolinCookie.value}`;
       }
 
       if (Object.keys(headers).length > 0) {

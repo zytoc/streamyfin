@@ -6,6 +6,7 @@ import { ListGroup } from "@/components/list/ListGroup";
 import { ListItem } from "@/components/list/ListItem";
 import { CustomHeadersSettings } from "@/components/settings/CustomHeadersSettings";
 import { LocalNetworkSettings } from "@/components/settings/LocalNetworkSettings";
+import { PangolinApproveDevice } from "@/components/settings/PangolinApproveDevice";
 import { useDismissKeyboardOnLeave } from "@/hooks/useDismissKeyboardOnLeave";
 import { apiAtom } from "@/providers/JellyfinProvider";
 import { storage } from "@/utils/mmkv";
@@ -48,6 +49,10 @@ export default function NetworkSettingsPage() {
 
         <View className='mt-4'>
           <CustomHeadersSettings />
+        </View>
+
+        <View className='mt-4'>
+          <PangolinApproveDevice />
         </View>
       </View>
     </ScrollView>

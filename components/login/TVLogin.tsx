@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useNavigation } from "expo-router";
 import { t } from "i18next";
-import { useAtom, useAtomValue } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, View } from "react-native";
 import { useMMKVString } from "react-native-mmkv";
@@ -19,6 +19,8 @@ import {
   type PairingCredentials,
   startPairingListener,
 } from "@/utils/pairingService";
+import { detectChallengeForHost } from "@/utils/pangolin";
+import { pangolinChallengeAtom } from "@/utils/pangolin/atoms";
 import { scaleSize } from "@/utils/scaleSize";
 import {
   type AccountSecurityType,
@@ -178,6 +180,10 @@ export const TVLogin: React.FC = () => {
     });
   }, [serverName, navigation]);
 
+  const setPangolinChallenge = useSetAtom(pangolinChallengeAtom);
+  const pangolinChallenge = useAtomValue(pangolinChallengeAtom);
+  const pendingPangolinUrlRef = useRef<string | null>(null);
+
   // Handle connecting to a new server
   const handleConnect = useCallback(
     async (url: string, headers?: CustomHeader[]) => {
@@ -188,6 +194,13 @@ export const TVLogin: React.FC = () => {
           headers,
         );
         if (!result) {
+          // Not answering as Jellyfin: it may be a Pangolin portal in front.
+          const challenge = await detectChallengeForHost(url);
+          if (challenge) {
+            pendingPangolinUrlRef.current = url;
+            setPangolinChallenge(challenge);
+            return;
+          }
           Alert.alert(
             t("login.connection_failed"),
             t("login.could_not_connect_to_server"),
@@ -222,8 +235,17 @@ export const TVLogin: React.FC = () => {
         setLoadingServerCheck(false);
       }
     },
-    [setServer, setSelectedTVServer],
+    [setServer, setSelectedTVServer, setPangolinChallenge],
   );
+
+  // Retry the connect once pairing completes and the challenge clears.
+  useEffect(() => {
+    if (!pangolinChallenge && pendingPangolinUrlRef.current) {
+      const url = pendingPangolinUrlRef.current;
+      pendingPangolinUrlRef.current = null;
+      handleConnect(url);
+    }
+  }, [pangolinChallenge, handleConnect]);
 
   // Handle selecting an existing server
   const handleServerSelect = (server: SavedServer) => {
