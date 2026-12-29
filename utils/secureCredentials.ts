@@ -10,6 +10,7 @@ import {
 import type { CustomHeader } from "./customHeaders/types";
 import { logAndCaptureError } from "./log";
 import { storage } from "./mmkv";
+import { deletePangolinSession } from "./pangolin/store";
 import {
   deleteSeerrPassword,
   getSeerrPassword,
@@ -346,6 +347,7 @@ export async function removeServerFromList(serverUrl: string): Promise<void> {
       await deleteSeerrPassword(serverUrl, account.userId);
     }
     deleteSecureCustomHeaderValues(server.customHeaders ?? []);
+    await deletePangolinSession(serverUrl);
   }
 
   // Read again: the list can have changed while the keychain was asked.

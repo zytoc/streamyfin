@@ -1924,5 +1924,14 @@
     "play_now": "Play now",
     "refresh_group": "Refresh group",
     "close": "Close"
+  },
+  "pangolin": {
+    "title": "Sign in to Pangolin",
+    "phone_instructions": "This server is behind Pangolin. Approve this device in the browser, then come back here.",
+    "tv_instructions": "This server is behind Pangolin. Scan the QR code with your phone, or open the address below and enter the code.",
+    "open_browser": "Open browser",
+    "refused": "Pangolin didn't let this account open the server. Check its access in Pangolin, or approve with another account.",
+    "failed": "Could not reach Pangolin. Check your network connection and try again.",
+    "try_again": "Try again"
   }
 }

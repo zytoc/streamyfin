@@ -189,7 +189,7 @@ describe("TVLogin", () => {
     const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     const fetched = jest
       .spyOn(globalThis, "fetch")
-      .mockImplementation(async () => ({ ok: false, status: 403 }) as Response);
+      .mockImplementation(async () => new Response(null, { status: 403 }));
     await render(<TVLogin />);
 
     await fireEvent.press(screen.getByText("add server"));
@@ -199,6 +199,8 @@ describe("TVLogin", () => {
 
     expect(fetched.mock.calls.map(([url]) => url)).toEqual([
       "https://media.example.com/System/Info/Public",
+      // Looks for a Pangolin sign-in, without the headers.
+      "https://media.example.com",
     ]);
     expect(alert.mock.calls).toEqual([
       ["login.connection_failed", "login.https_answered_http_not_tried"],

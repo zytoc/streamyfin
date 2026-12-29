@@ -9,6 +9,7 @@ import {
   normalizeCustomHeaders,
 } from "@/utils/customHeaders";
 import { writeInfoLog, writeToLog } from "@/utils/log";
+import { getPangolinHeaders } from "@/utils/pangolin/store";
 import {
   getServerCustomHeaders,
   updateServerCustomHeaders,
@@ -49,7 +50,7 @@ export interface CheckedServer {
   redirected?: boolean;
 }
 
-interface CheckOptions {
+export interface CheckOptions {
   /** Asked before the headers are saved: a check its caller has dropped saves
    * nothing and resolves to undefined. */
   isWanted?: () => boolean;
@@ -214,7 +215,10 @@ export async function checkJellyfinServer(
       const borrowed =
         customHeaders === undefined && isRoot && saved.length === 0;
       const sentHeaders = borrowed ? getServerCustomHeaders(typedUrl) : saved;
-      const headers = normalizeCustomHeaders(sentHeaders);
+      const headers = {
+        ...getPangolinHeaders(url),
+        ...normalizeCustomHeaders(sentHeaders),
+      };
       withHeaders ||= hasHeaders(headers);
       // https answered, even if only to refuse: the headers stay off http. A
       // typed http:// never stops here, as no https probe came before it.

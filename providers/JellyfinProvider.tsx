@@ -1435,11 +1435,13 @@ export function redirectForAuth(
 ): "/login" | "/(auth)/(tabs)/(home)/" | null {
   const inAuthGroup = segments.length > 1 && segments[0] === "(auth)";
   const isTopShelfLaunchRoute = segments[0] === "topshelf";
+  // Opens over the login screen and over the app.
+  const isPangolinRoute = segments[0] === "pangolin-pairing";
 
   if (!user?.Id && inAuthGroup) {
     return "/login";
   }
-  if (user?.Id && !inAuthGroup && !isTopShelfLaunchRoute) {
+  if (user?.Id && !inAuthGroup && !isTopShelfLaunchRoute && !isPangolinRoute) {
     return "/(auth)/(tabs)/(home)/";
   }
   return null;

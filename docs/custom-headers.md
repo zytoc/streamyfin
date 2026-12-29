@@ -74,6 +74,22 @@ depends on it, so an edit applies without a restart — and it also invalidates
 the resolution cache in `resolve.ts`, which keeps every image from re-parsing
 the server list and re-reading the Keychain.
 
+## Pangolin sign-in
+
+A server behind Pangolin needs no headers typed in. When the address leads to a
+Pangolin sign-in page, the login screen opens `/pangolin-pairing`: a code the
+user approves in a browser (`utils/pangolin/`). The app then keeps a cookie for
+that server in SecureStore and sends it wherever the custom headers go, except
+to integrations.
+
+- **The cookie goes with a `User-Agent`.** Pangolin answers OkHttp's own with a
+  401, which would sign the user out of Jellyfin. The app's gets a redirect,
+  which `renewPangolinAccess` recognizes.
+- **An ended cookie is renewed silently** while the user's Pangolin sign-in
+  lasts. After that the pairing screen opens again.
+- **Pangolin has no API for the cookie**, so `exchangeForCookie` reads its
+  sign-in page. A Pangolin update can break it.
+
 ## Which requests get headers
 
 Headers are attached only when the URL belongs to a configured service —

@@ -2,6 +2,7 @@ import type { Api, Jellyfin } from "@jellyfin/sdk";
 import type { AuthenticationResult } from "@jellyfin/sdk/lib/generated-client/models";
 import axios, { type InternalAxiosRequestConfig } from "axios";
 import { getJellyfinHeaders, isUrlForBaseUrl } from "@/utils/customHeaders";
+import { renewPangolinAccess } from "@/utils/pangolin/interceptor";
 import { ACCEPT_LANGUAGE_HEADER, getAcceptLanguage } from "./acceptLanguage";
 
 /**
@@ -95,6 +96,7 @@ export function createApiWithCustomHeaders(
     }
     return config;
   });
+  renewPangolinAccess(api.axiosInstance, serverUrl);
 
   return api;
 }

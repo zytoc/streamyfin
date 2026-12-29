@@ -17,11 +17,11 @@ import { selectedTVServerAtom } from "@/utils/atoms/selectedTVServer";
 import type { CustomHeader } from "@/utils/customHeaders";
 import {
   type CheckedServer,
-  checkJellyfinServer,
   HttpNotTriedError,
   ServerTooOldError,
 } from "@/utils/jellyfin/checkServer";
 import { writeErrorLog } from "@/utils/log";
+import { checkServerOrPair } from "@/utils/pangolin/checkServerOrPair";
 import { scaleSize } from "@/utils/scaleSize";
 import {
   type AccountSecurityType,
@@ -229,10 +229,9 @@ export const TVLogin: React.FC = () => {
       const isCurrent = () => attempt === connectAttemptRef.current;
       setLoadingServerCheck(true);
       try {
-        const result = await checkJellyfinServer(
+        const result = await checkServerOrPair(
           url.trim().replace(/\/$/, ""),
           headers,
-          undefined,
           { isWanted: isCurrent, typedFirst },
         );
         if (!isCurrent()) return;

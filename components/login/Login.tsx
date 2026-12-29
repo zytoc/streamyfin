@@ -40,10 +40,10 @@ import {
 import { type CustomHeader, usableCustomHeaders } from "@/utils/customHeaders";
 import {
   type CheckedServer,
-  checkJellyfinServer,
   HttpNotTriedError,
   ServerTooOldError,
 } from "@/utils/jellyfin/checkServer";
+import { checkServerOrPair } from "@/utils/pangolin/checkServerOrPair";
 import { quickConnectPairingUrl } from "@/utils/quickConnectPairing";
 import type { SavedServer } from "@/utils/secureCredentials";
 
@@ -319,10 +319,9 @@ export const Login: React.FC = () => {
       const isCurrent = () => attempt === connectAttemptRef.current;
       setLoadingServerCheck(true);
       try {
-        const result = await checkJellyfinServer(
+        const result = await checkServerOrPair(
           url.trim().replace(/\/$/, ""),
           headers,
-          undefined,
           { isWanted: isCurrent, typedFirst },
         );
         if (!isCurrent()) return;

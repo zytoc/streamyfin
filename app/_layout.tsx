@@ -423,6 +423,13 @@ function Layout() {
                                                 Platform.OS === "ios",
                                             }}
                                           />
+                                          <Stack.Screen
+                                            name='pangolin-pairing'
+                                            options={{
+                                              headerShown: false,
+                                              presentation: "modal",
+                                            }}
+                                          />
                                           <Stack.Screen name='+not-found' />
                                           <Stack.Screen
                                             name='(auth)/tv-syncplay-modal'

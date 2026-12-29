@@ -14,7 +14,7 @@ import type { CustomHeader } from "./types";
  * It only takes on an item being created: saving over an existing one updates
  * its data and keeps the accessibility it was created with.
  */
-const WRITE_OPTIONS: SecureStore.SecureStoreOptions = {
+export const WRITE_OPTIONS: SecureStore.SecureStoreOptions = {
   keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
 };
 
@@ -43,7 +43,7 @@ export function bumpCustomHeadersVersion(): void {
  * accepts Latin-1, so the input is UTF-8 encoded first — a server URL with
  * non-ASCII characters (an IDN entered in Unicode form) would otherwise throw.
  */
-function encodeStorageKey(input: string): string {
+export function encodeStorageKey(input: string): string {
   const utf8 = encodeURIComponent(input).replace(/%([0-9A-F]{2})/gi, (_, hex) =>
     String.fromCharCode(Number.parseInt(hex, 16)),
   );

@@ -1,4 +1,5 @@
 import { storage } from "@/utils/mmkv";
+import { getPangolinHeaders } from "@/utils/pangolin/store";
 import {
   getPreviousServers,
   getServerCustomHeaders,
@@ -48,7 +49,10 @@ function withFreshCaches<T>(read: () => T): T {
   return read();
 }
 
-/** Headers configured for a Jellyfin server, ready to put on a request. */
+/**
+ * Headers for a Jellyfin server, ready to put on a request: the ones that open
+ * a paired Pangolin gateway, and the ones the user configured, which win.
+ */
 export function getJellyfinHeaders(
   serverUrl?: string | null,
 ): Record<string, string> {
@@ -58,7 +62,10 @@ export function getJellyfinHeaders(
     const cached = serverHeaderCache.get(serverUrl);
     if (cached) return cached;
 
-    const headers = normalizeCustomHeaders(getServerCustomHeaders(serverUrl));
+    const headers = {
+      ...getPangolinHeaders(serverUrl),
+      ...normalizeCustomHeaders(getServerCustomHeaders(serverUrl)),
+    };
     serverHeaderCache.set(serverUrl, headers);
     return headers;
   });
@@ -86,8 +93,11 @@ function getConfiguredHeaders(
     const config = getIntegrationHeaderConfig(integrationKey);
     const configured: ConfiguredHeaders = {
       source: config.source,
+      // Without the Pangolin cookie, which only opens the Jellyfin server.
       headers: resolveIntegrationHeaders(config, () =>
-        getJellyfinHeaders(serverUrl),
+        normalizeCustomHeaders(
+          serverUrl ? getServerCustomHeaders(serverUrl) : [],
+        ),
       ),
       accepted: new Map(),
     };
