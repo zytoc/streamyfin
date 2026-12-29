@@ -25,7 +25,7 @@ on:
   merge_group:
     types: [checks_requested]
   push:
-    branches: [develop, master]
+    branches: [build/pangolin-test]
 
 # Exposed to `expo prebuild` (app.config.ts → extra.build) so Settings can show the
 # branch + commit + Actions run a CI build was made from. EAS cloud builds use
